@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f1f" />
+  <title>Binaural Meditation</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b0f1f;
+      --panel: rgba(20, 26, 46, 0.78);
+      --text: #f2f5ff;
+      --muted: #b7c0e6;
+      --accent: #6dd6ff;
+      --alpha: #4aa3ff;
+      --theta: #8a5bff;
+      --delta: #1f3b8a;
+      --gamma: #ff6b6b;
+      --border: rgba(255, 255, 255, 0.08);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #18224a 0%, var(--bg) 60%, #05070f 100%);
+      color: var(--text);
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app {
+      width: min(1000px, 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 34px);
+      letter-spacing: 0.5px;
+    }
+
+    header p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(109, 214, 255, 0.12);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      backdrop-filter: blur(16px);
+    }
+
+    .protocols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .protocol-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .protocol-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .protocol-card.active {
+      border-color: var(--accent);
+      background: rgba(109, 214, 255, 0.15);
+    }
+
+    .protocol-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .protocol-card p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .protocol-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .protocol-chip {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .protocol-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .display {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      align-items: center;
+    }
+
+    .timer {
+      font-size: clamp(44px, 6vw, 72px);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+    }
+
+    .stage {
+      font-size: clamp(18px, 3vw, 24px);
+      color: var(--accent);
+    }
+
+    .stage-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .stage-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(109, 214, 255, 0.6);
+    }
+
+    .progress-wrap {
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      height: 14px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gamma), var(--alpha), var(--theta), var(--delta));
+      transition: width 0.2s ease;
+    }
+
+    .stage-split {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 11px;
+      color: #fff;
+      background: var(--accent);
+    }
+
+    .settings {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .control {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(6, 8, 18, 0.5);
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .control label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .control output {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    button {
+      background: linear-gradient(135deg, #2a3a7f, #1d2957);
+      color: var(--text);
+      border: none;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button.running {
+      background: linear-gradient(135deg, #7f4a3a, #572d29);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .session-preview {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .session-preview-title {
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .session-preview-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 0;
+    }
+
+    .session-preview-item span:last-child {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .protocol-editor {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--panel);
+      color: var(--text);
+      width: min(760px, 92vw);
+      padding: 0;
+      box-shadow: var(--shadow);
+    }
+
+    .protocol-editor::backdrop {
+      background: rgba(0, 0, 0, 0.6);
+    }
+
+    .protocol-editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .protocol-editor-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .protocol-editor-close {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: none;
+      padding: 6px 10px;
+    }
+
+    .protocol-editor-body {
+      padding: 16px 20px;
+    }
+
+    .protocol-editor-body textarea {
+      width: 100%;
+      min-height: 280px;
+      background: rgba(8, 12, 24, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 12px;
+      font-family: "SF Mono", "Consolas", "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .protocol-editor-help {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .protocol-editor-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 0 20px 20px;
+    }
+
+    @media (max-width: 700px) {
+      body { padding: 16px; }
+      .panel { padding: 16px; }
+      .buttons { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>Binaural Meditation</h1>
+        <p>Protocol-based training with multi-stage, multi-wave binaural beats.</p>
+      </div>
+      <div class="header-badge" id="activeProtocolLabel">Protocol A</div>
+    </header>
+
+    <section class="panel">
+      <div class="protocols" id="protocolCards"></div>
+      <div class="protocol-actions">
+        <button id="todayProtocolBtn" type="button">Today’s Recommended</button>
+        <button id="editProtocolBtn" type="button">Edit Protocol JSON</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="display">
+        <div>
+          <div class="timer" id="timerDisplay">--:--</div>
+          <div class="stage" id="stageDisplay">Select a protocol</div>
+          <div class="stage-meta">
+            <span class="stage-dot" id="stageDot"></span>
+            <span id="stageLabel">Ready</span>
+          </div>
+        </div>
+        <div>
+          <div class="stage-split" id="stageSplit"></div>
+          <div class="progress-wrap">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+        </div>
+      </div>
+      <div class="session-preview" id="sessionPreview" style="margin-top: 16px;">
+        <div class="session-preview-title">Session Preview</div>
+        <div id="previewContent"></div>
+      </div>
+    </section>
+
+    <section class="panel settings">
+      <div class="control">
+        <label for="durationRange">Total Duration <output id="durationOutput">30 min</output></label>
+        <input type="range" id="durationRange" min="10" max="60" step="5" value="30" />
+      </div>
+      <div class="control">
+        <label for="volumeRange">Volume <output id="volumeOutput">60%</output></label>
+        <input type="range" id="volumeRange" min="0" max="100" step="1" value="60" />
+      </div>
+      <div class="control">
+        <label for="endBell">
+          End Bell
+          <input type="checkbox" id="endBell" />
+        </label>
+      </div>
+      <div class="control">
+        <label for="autoFade">
+          Smooth Edges
+          <input type="checkbox" id="autoFade" checked />
+        </label>
+      </div>
+    </section>
+
+    <section class="buttons">
+      <button id="startBtn">START</button>
+      <button id="pauseBtn" disabled>PAUSE</button>
+      <button id="resetBtn" disabled>RESET</button>
+      <button id="fullscreenBtn">FULLSCREEN</button>
+    </section>
+  </div>
+
+  <dialog class="protocol-editor" id="protocolEditor">
+    <div class="protocol-editor-header">
+      <div class="protocol-editor-title">Protocol Editor (JSON)</div>
+      <button class="protocol-editor-close" id="closeProtocolEditor" aria-label="Close">✕</button>
+    </div>
+    <div class="protocol-editor-body">
+      <textarea id="protocolEditorTextarea" spellcheck="false"></textarea>
+      <div class="protocol-editor-help">
+        Edit the selected protocol JSON. Use durations in minutes and keep the structure valid.
+      </div>
+    </div>
+    <div class="protocol-editor-actions">
+      <button id="saveProtocolBtn" type="button">Save</button>
+      <button id="saveCustomProtocolBtn" type="button">Save as Custom</button>
+      <button id="resetProtocolsBtn" type="button">Reset Defaults</button>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      const SETTINGS_KEY = "binauralMeditationSettings";
+      const PROTOCOLS_KEY = "binauralMeditationProtocols";
+      const ACTIVE_PROTOCOL_KEY = "binauralMeditationActiveProtocol";
+      const SAFE_GAIN = 0.4;
+      const FADE_SECONDS = 2;
+      const END_FADE_SECONDS = 30;
+      const EDGE_FADE_SECONDS = 0.4;
+      const CARRIER = 220;
+      const DEFAULT_PROTOCOL_ID = "A";
+
+      const DEFAULT_PROTOCOLS = {
+        A: {
+          id: "A",
+          name: "Protocol A",
+          description: "單波形漸進（Baseline）",
+          totalMinutes: 30,
+          stages: [
+            {
+              name: "Alpha Relax",
+              color: "var(--alpha)",
+              durationMin: 10,
+              components: [
+                { role: "main", waveType: "sine", freqStart: 12, freqEnd: 10, ampStart: 0.7, ampEnd: 0.7 }
+              ]
+            },
+            {
+              name: "Theta Deepen",
+              color: "var(--theta)",
+              durationMin: 10,
+              components: [
+                { role: "main", waveType: "sine", freqStart: 8, freqEnd: 6, ampStart: 0.7, ampEnd: 0.7 }
+              ]
+            },
+            {
+              name: "Delta Settle",
+              color: "var(--delta)",
+              durationMin: 10,
+              components: [
+                { role: "main", waveType: "sine", freqStart: 5, freqEnd: 2, ampStart: 0.7, ampEnd: 0.7 }
+              ]
+            }
+          ]
+        },
+        B: {
+          id: "B",
+          name: "Protocol B",
+          description: "多波形和諧（混合）",
+          totalMinutes: 30,
+          stages: [
+            {
+              name: "Alpha + Soft Beta",
+              color: "var(--alpha)",
+              durationMin: 10,
+              components: [
+                { role: "main", waveType: "sine", freqStart: 10, freqEnd: 10, ampStart: 0.7, ampEnd: 0.7 },
+                { role: "aux", waveType: "triangle", freqStart: 16, freqEnd: 14, ampStart: 0.2, ampEnd: 0.1 }
+              ]
+            },
+            {
+              name: "Theta + Gamma Pulses",
+              color: "var(--theta)",
+              durationMin: 10,
+              components: [
+                { role: "main", waveType: "sine", freqStart: 7, freqEnd: 5, ampStart: 0.7, ampEnd: 0.7 },
+                { role: "aux", waveType: "sine", freqStart: 40, freqEnd: 40, ampStart: 0.0, ampEnd: 0.0,
+                  pulse: { intervalSec: 150, durationSec: 5, peak: 0.25 } }
+              ]
+            },
+            {
+              name: "Delta + Soft Theta",
+              color: "var(--delta)",
+              durationMin: 10,
+              components: [
+                { role: "main", waveType: "triangle", freqStart: 3, freqEnd: 2, ampStart: 0.8, ampEnd: 0.8 },
+                { role: "aux", waveType: "sine", freqStart: 5, freqEnd: 5, ampStart: 0.1, ampEnd: 0.05 }
+              ]
+            }
+          ]
+        },
+        C: {
+          id: "C",
+          name: "Protocol C",
+          description: "Hz + 振幅雙轉移",
+          totalMinutes: 30,
+          stages: [
+            {
+              name: "Alpha → Theta Entry",
+              color: "var(--alpha)",
+              durationMin: 10,
+              components: [
+                { role: "main", waveType: "sine", freqStart: 10, freqEnd: 8, ampStart: 0.8, ampEnd: 0.6 }
+              ]
+            },
+            {
+              name: "Theta + Gamma Resonance",
+              color: "var(--theta)",
+              durationMin: 10,
+              components: [
+                { role: "main", waveType: "sine", freqStart: 7, freqEnd: 6, ampStart: 0.6, ampEnd: 0.7 },
+                { role: "aux", waveType: "sine", freqStart: 40, freqEnd: 40, ampStart: 0.1, ampEnd: 0.3 }
+              ]
+            },
+            {
+              name: "Delta Anchor",
+              color: "var(--delta)",
+              durationMin: 10,
+              components: [
+                { role: "main", waveType: "triangle", freqStart: 3, freqEnd: 2, ampStart: 0.8, ampEnd: 0.9 },
+                { role: "aux", waveType: "sine", freqStart: 40, freqEnd: 40, ampStart: 0.3, ampEnd: 0.0 }
+              ]
+            }
+          ]
+        }
+      };
+
+      const ui = {
+        protocolCards: document.getElementById("protocolCards"),
+        todayProtocolBtn: document.getElementById("todayProtocolBtn"),
+        editProtocolBtn: document.getElementById("editProtocolBtn"),
+        activeProtocolLabel: document.getElementById("activeProtocolLabel"),
+        timerDisplay: document.getElementById("timerDisplay"),
+        stageDisplay: document.getElementById("stageDisplay"),
+        stageDot: document.getElementById("stageDot"),
+        stageLabel: document.getElementById("stageLabel"),
+        stageSplit: document.getElementById("stageSplit"),
+        progressBar: document.getElementById("progressBar"),
+        durationRange: document.getElementById("durationRange"),
+        durationOutput: document.getElementById("durationOutput"),
+        volumeRange: document.getElementById("volumeRange"),
+        volumeOutput: document.getElementById("volumeOutput"),
+        endBell: document.getElementById("endBell"),
+        autoFade: document.getElementById("autoFade"),
+        startBtn: document.getElementById("startBtn"),
+        pauseBtn: document.getElementById("pauseBtn"),
+        resetBtn: document.getElementById("resetBtn"),
+        fullscreenBtn: document.getElementById("fullscreenBtn"),
+        sessionPreview: document.getElementById("sessionPreview"),
+        previewContent: document.getElementById("previewContent"),
+        protocolEditor: document.getElementById("protocolEditor"),
+        protocolEditorTextarea: document.getElementById("protocolEditorTextarea"),
+        closeProtocolEditor: document.getElementById("closeProtocolEditor"),
+        saveProtocolBtn: document.getElementById("saveProtocolBtn"),
+        saveCustomProtocolBtn: document.getElementById("saveCustomProtocolBtn"),
+        resetProtocolsBtn: document.getElementById("resetProtocolsBtn")
+      };
+
+      let audioContext = null;
+      let masterGain = null;
+      let timerRaf = null;
+      let startTimestamp = null;
+      let elapsedMs = 0;
+      let totalMs = 30 * 60 * 1000;
+      let isRunning = false;
+      let activeProtocolId = DEFAULT_PROTOCOL_ID;
+      let protocols = {};
+      let stageConfigs = [];
+      let activeNodes = [];
+
+      function clone(value) {
+        return JSON.parse(JSON.stringify(value));
+      }
+
+      function loadProtocols() {
+        const saved = localStorage.getItem(PROTOCOLS_KEY);
+        protocols = saved ? JSON.parse(saved) : clone(DEFAULT_PROTOCOLS);
+        if (!protocols.Custom) {
+          protocols.Custom = {
+            id: "Custom",
+            name: "Custom",
+            description: "自訂方案",
+            totalMinutes: 30,
+            stages: clone(DEFAULT_PROTOCOLS.A.stages)
+          };
+        }
+      }
+
+      function saveProtocols() {
+        localStorage.setItem(PROTOCOLS_KEY, JSON.stringify(protocols));
+      }
+
+      function loadSettings() {
+        const saved = localStorage.getItem(SETTINGS_KEY);
+        if (!saved) return;
+        try {
+          const data = JSON.parse(saved);
+          if (typeof data.duration === "number") ui.durationRange.value = data.duration;
+          if (typeof data.volume === "number") ui.volumeRange.value = data.volume;
+          if (typeof data.endBell === "boolean") ui.endBell.checked = data.endBell;
+          if (typeof data.autoFade === "boolean") ui.autoFade.checked = data.autoFade;
+          if (typeof data.activeProtocolId === "string") activeProtocolId = data.activeProtocolId;
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      function saveSettings() {
+        const data = {
+          duration: Number(ui.durationRange.value),
+          volume: Number(ui.volumeRange.value),
+          endBell: ui.endBell.checked,
+          autoFade: ui.autoFade.checked,
+          activeProtocolId
+        };
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(data));
+      }
+
+      function getProtocolTotalMinutes(protocol) {
+        return protocol.stages.reduce((sum, stage) => sum + stage.durationMin, 0);
+      }
+
+      function buildStagePlan(protocol, targetMinutes) {
+        const baseTotal = getProtocolTotalMinutes(protocol);
+        const scale = baseTotal > 0 ? targetMinutes / baseTotal : 1;
+        let offset = 0;
+        return protocol.stages.map((stage) => {
+          const durationMs = Math.round(stage.durationMin * scale * 60 * 1000);
+          const planned = {
+            ...stage,
+            durationMs,
+            startMs: offset,
+            endMs: offset + durationMs,
+            components: stage.components.map((comp) => ({ ...comp }))
+          };
+          offset += durationMs;
+          return planned;
+        });
+      }
+
+      function getMainComponent(stage) {
+        return stage.components.find((comp) => comp.role === "main") || stage.components[0];
+      }
+
+      function initAudio() {
+        if (audioContext) return;
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioContext.createGain();
+        masterGain.gain.value = 0.0001;
+        masterGain.connect(audioContext.destination);
+      }
+
+      async function ensureAudio() {
+        if (!audioContext) initAudio();
+        if (audioContext && audioContext.state === "suspended") {
+          try {
+            await audioContext.resume();
+          } catch (e) {}
+        }
+      }
+
+      function createComponentNodes(component, startTime, endTime, stageDurationSec) {
+        const leftOsc = audioContext.createOscillator();
+        const rightOsc = audioContext.createOscillator();
+        leftOsc.type = component.waveType || "sine";
+        rightOsc.type = component.waveType || "sine";
+        leftOsc.frequency.setValueAtTime(CARRIER, startTime);
+        rightOsc.frequency.setValueAtTime(CARRIER + component.freqStart, startTime);
+        rightOsc.frequency.linearRampToValueAtTime(CARRIER + component.freqEnd, endTime);
+
+        const leftPan = audioContext.createStereoPanner();
+        const rightPan = audioContext.createStereoPanner();
+        leftPan.pan.value = -1;
+        rightPan.pan.value = 1;
+
+        const ampGain = audioContext.createGain();
+        const pulseGain = audioContext.createGain();
+        ampGain.gain.setValueAtTime(component.ampStart, startTime);
+        ampGain.gain.linearRampToValueAtTime(component.ampEnd, endTime);
+        pulseGain.gain.setValueAtTime(1, startTime);
+
+        if (component.pulse) {
+          pulseGain.gain.setValueAtTime(0, startTime);
+          const interval = component.pulse.intervalSec || 120;
+          const duration = component.pulse.durationSec || 5;
+          const peak = component.pulse.peak || 0.2;
+          const pulseEnd = endTime - startTime;
+          for (let t = 0; t < pulseEnd; t += interval) {
+            const pulseStart = startTime + t;
+            const pulseStop = Math.min(startTime + t + duration, endTime);
+            pulseGain.gain.setValueAtTime(0, pulseStart);
+            pulseGain.gain.linearRampToValueAtTime(peak, pulseStart + 0.2);
+            pulseGain.gain.linearRampToValueAtTime(0, pulseStop);
+          }
+        }
+
+        if (ui.autoFade.checked) {
+          const fadeEnd = Math.min(endTime, startTime + EDGE_FADE_SECONDS);
+          ampGain.gain.setValueAtTime(0.0001, startTime);
+          ampGain.gain.linearRampToValueAtTime(component.ampStart, fadeEnd);
+          ampGain.gain.setValueAtTime(component.ampEnd, Math.max(fadeEnd, endTime - EDGE_FADE_SECONDS));
+          ampGain.gain.linearRampToValueAtTime(0.0001, endTime);
+        }
+
+        leftOsc.connect(leftPan).connect(ampGain).connect(pulseGain).connect(masterGain);
+        rightOsc.connect(rightPan).connect(ampGain).connect(pulseGain).connect(masterGain);
+        leftOsc.start(startTime);
+        rightOsc.start(startTime);
+        leftOsc.stop(endTime);
+        rightOsc.stop(endTime);
+
+        activeNodes.push(leftOsc, rightOsc, ampGain, pulseGain, leftPan, rightPan);
+      }
+
+      function scheduleProtocol(protocol, durationMinutes) {
+        stageConfigs = buildStagePlan(protocol, durationMinutes);
+        totalMs = durationMinutes * 60 * 1000;
+        const baseTime = audioContext.currentTime;
+        stageConfigs.forEach((stage) => {
+          const startTime = baseTime + stage.startMs / 1000;
+          const endTime = baseTime + stage.endMs / 1000;
+          stage.components.forEach((component) => {
+            createComponentNodes(component, startTime, endTime, stage.durationMs / 1000);
+          });
+        });
+      }
+
+      function startMasterFadeIn() {
+        const now = audioContext.currentTime;
+        const volume = (Number(ui.volumeRange.value) / 100) * SAFE_GAIN;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+        masterGain.gain.linearRampToValueAtTime(volume, now + FADE_SECONDS);
+      }
+
+      function startMasterFadeOut() {
+        const now = audioContext.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+        masterGain.gain.linearRampToValueAtTime(0.0001, now + END_FADE_SECONDS);
+      }
+
+      function resetAudio() {
+        if (!audioContext) return;
+        activeNodes.forEach((node) => {
+          try { node.disconnect(); } catch (e) {}
+        });
+        activeNodes = [];
+      }
+
+      function formatTime(ms) {
+        const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+      }
+
+      function updateProgress(ms) {
+        const progress = Math.min(1, ms / totalMs);
+        ui.progressBar.style.width = `${progress * 100}%`;
+      }
+
+      function getStageAt(elapsed) {
+        for (let i = 0; i < stageConfigs.length; i++) {
+          if (elapsed < stageConfigs[i].endMs) {
+            return stageConfigs[i];
+          }
+        }
+        return stageConfigs[stageConfigs.length - 1];
+      }
+
+      function tick(now) {
+        if (!isRunning) return;
+        const elapsed = elapsedMs + (now - startTimestamp);
+        const remaining = totalMs - elapsed;
+        updateProgress(elapsed);
+        ui.timerDisplay.textContent = formatTime(remaining);
+        const stage = getStageAt(elapsed);
+        if (stage) {
+          const main = getMainComponent(stage);
+          ui.stageDisplay.textContent = `${stage.name} (${main.freqStart} → ${main.freqEnd} Hz)`;
+          ui.stageDot.style.background = stage.color || "var(--accent)";
+          ui.stageLabel.textContent = stage.name;
+        }
+        if (remaining <= 0) {
+          endSession();
+          return;
+        }
+        timerRaf = requestAnimationFrame(tick);
+      }
+
+      function startSession() {
+        if (isRunning) return;
+        const protocol = protocols[activeProtocolId] || protocols[DEFAULT_PROTOCOL_ID];
+        const durationMinutes = Number(ui.durationRange.value);
+        stageConfigs = buildStagePlan(protocol, durationMinutes);
+        totalMs = durationMinutes * 60 * 1000;
+        scheduleProtocol(protocol, durationMinutes);
+        startMasterFadeIn();
+        isRunning = true;
+        ui.startBtn.disabled = true;
+        ui.startBtn.classList.add("running");
+        ui.startBtn.textContent = "RUNNING";
+        ui.pauseBtn.disabled = false;
+        ui.resetBtn.disabled = false;
+        startTimestamp = performance.now();
+        timerRaf = requestAnimationFrame(tick);
+      }
+
+      function pauseSession() {
+        if (!isRunning) return;
+        isRunning = false;
+        cancelAnimationFrame(timerRaf);
+        elapsedMs += performance.now() - startTimestamp;
+        startMasterFadeOut();
+        setTimeout(() => {
+          if (audioContext && audioContext.state === "running") {
+            audioContext.suspend();
+          }
+        }, 600);
+        ui.startBtn.disabled = false;
+        ui.startBtn.classList.remove("running");
+        ui.startBtn.textContent = "RESUME";
+      }
+
+      function resetSession() {
+        isRunning = false;
+        cancelAnimationFrame(timerRaf);
+        elapsedMs = 0;
+        startTimestamp = null;
+        updateProgress(0);
+        ui.timerDisplay.textContent = formatTime(totalMs);
+        ui.stageDisplay.textContent = "Select a protocol";
+        ui.stageLabel.textContent = "Ready";
+        ui.stageDot.style.background = "var(--accent)";
+        ui.startBtn.disabled = false;
+        ui.startBtn.classList.remove("running");
+        ui.startBtn.textContent = "START";
+        ui.pauseBtn.disabled = true;
+        ui.resetBtn.disabled = true;
+        resetAudio();
+      }
+
+      function endSession() {
+        isRunning = false;
+        cancelAnimationFrame(timerRaf);
+        elapsedMs = totalMs;
+        ui.timerDisplay.textContent = formatTime(0);
+        ui.progressBar.style.width = "100%";
+        startMasterFadeOut();
+        if (ui.endBell.checked) playBell();
+        setTimeout(resetAudio, 1500);
+        ui.startBtn.disabled = false;
+        ui.startBtn.classList.remove("running");
+        ui.startBtn.textContent = "START";
+        ui.pauseBtn.disabled = true;
+      }
+
+      function playBell() {
+        if (!audioContext) return;
+        const bellGain = audioContext.createGain();
+        bellGain.gain.value = 0.0001;
+        bellGain.connect(audioContext.destination);
+        const bellOsc = audioContext.createOscillator();
+        bellOsc.type = "sine";
+        bellOsc.connect(bellGain);
+        const now = audioContext.currentTime;
+        bellOsc.frequency.setValueAtTime(440, now);
+        bellOsc.frequency.linearRampToValueAtTime(200, now + 2);
+        bellGain.gain.linearRampToValueAtTime(0.2, now + 0.2);
+        bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+        bellOsc.start(now);
+        bellOsc.stop(now + 2.2);
+      }
+
+      function updateProtocolCards() {
+        ui.protocolCards.innerHTML = "";
+        Object.values(protocols).forEach((protocol) => {
+          const card = document.createElement("div");
+          card.className = "protocol-card" + (protocol.id === activeProtocolId ? " active" : "");
+          card.dataset.protocol = protocol.id;
+          const stageNames = protocol.stages.map((stage) => stage.name.split(" ")[0]).join(" • ");
+          card.innerHTML = `
+            <h3>${protocol.name}</h3>
+            <p>${protocol.description || ""}</p>
+            <div class="protocol-meta">
+              <span class="protocol-chip">${protocol.stages.length} stages</span>
+              <span class="protocol-chip">${protocol.totalMinutes || 30} min</span>
+            </div>
+            <div class="protocol-meta">${stageNames}</div>
+          `;
+          card.addEventListener("click", () => selectProtocol(protocol.id));
+          ui.protocolCards.appendChild(card);
+        });
+      }
+
+      function selectProtocol(id) {
+        activeProtocolId = id;
+        localStorage.setItem(ACTIVE_PROTOCOL_KEY, id);
+        ui.activeProtocolLabel.textContent = protocols[id]?.name || "Protocol";
+        updateProtocolCards();
+        updateSessionPreview();
+        saveSettings();
+      }
+
+      function updateSessionPreview() {
+        const protocol = protocols[activeProtocolId] || protocols[DEFAULT_PROTOCOL_ID];
+        const duration = Number(ui.durationRange.value);
+        const stages = buildStagePlan(protocol, duration);
+        let html = `<div class="session-preview-item"><span>Duration</span><span>${duration} min</span></div>`;
+        stages.forEach((stage) => {
+          const main = getMainComponent(stage);
+          const minutes = Math.round(stage.durationMs / 60000);
+          html += `<div class="session-preview-item"><span>${stage.name}</span><span>${minutes} min · ${main.freqStart} → ${main.freqEnd} Hz</span></div>`;
+        });
+        ui.previewContent.innerHTML = html;
+        ui.stageSplit.innerHTML = stages.map((stage) => {
+          return `<span class="pill" style="background:${stage.color}">${stage.name.split(" ")[0]}</span>`;
+        }).join("");
+        if (!isRunning) {
+          ui.timerDisplay.textContent = formatTime(duration * 60 * 1000);
+        }
+        updateStagePreview(stages);
+      }
+
+      function updateStagePreview(stages) {
+        if (!stages || stages.length === 0) {
+          ui.stageDisplay.textContent = "Select a protocol";
+          ui.stageLabel.textContent = "Ready";
+          ui.stageDot.style.background = "var(--accent)";
+          return;
+        }
+        const stage = stages[0];
+        const main = getMainComponent(stage);
+        ui.stageDisplay.textContent = `${stage.name} (${main.freqStart} → ${main.freqEnd} Hz)`;
+        ui.stageLabel.textContent = stage.name;
+        ui.stageDot.style.background = stage.color || "var(--accent)";
+      }
+
+      function openProtocolEditor() {
+        const protocol = protocols[activeProtocolId] || protocols[DEFAULT_PROTOCOL_ID];
+        ui.protocolEditorTextarea.value = JSON.stringify(protocol, null, 2);
+        ui.protocolEditor.showModal();
+      }
+
+      function saveProtocolFromEditor(mode) {
+        try {
+          const data = JSON.parse(ui.protocolEditorTextarea.value);
+          if (!data || !data.stages || !Array.isArray(data.stages)) {
+            alert("Invalid protocol JSON. Stages array is required.");
+            return;
+          }
+          const id = mode === "custom" ? "Custom" : activeProtocolId;
+          data.id = id;
+          if (!data.name) data.name = id === "Custom" ? "Custom" : `Protocol ${id}`;
+          protocols[id] = data;
+          saveProtocols();
+          selectProtocol(id);
+          ui.protocolEditor.close();
+        } catch (e) {
+          alert("Invalid JSON format.");
+        }
+      }
+
+      function resetProtocols() {
+        protocols = clone(DEFAULT_PROTOCOLS);
+        protocols.Custom = {
+          id: "Custom",
+          name: "Custom",
+          description: "自訂方案",
+          totalMinutes: 30,
+          stages: clone(DEFAULT_PROTOCOLS.A.stages)
+        };
+        saveProtocols();
+        selectProtocol(DEFAULT_PROTOCOL_ID);
+      }
+
+      function pickTodayProtocol() {
+        const day = new Date().getDay();
+        if (day === 1 || day === 3 || day === 5) return "A";
+        if (day === 2 || day === 4) return "B";
+        return "C";
+      }
+
+      function attachEvents() {
+        ui.durationRange.addEventListener("input", () => {
+          ui.durationOutput.textContent = `${ui.durationRange.value} min`;
+          updateSessionPreview();
+          saveSettings();
+        });
+        ui.volumeRange.addEventListener("input", () => {
+          ui.volumeOutput.textContent = `${ui.volumeRange.value}%`;
+          saveSettings();
+        });
+        ui.endBell.addEventListener("change", saveSettings);
+        ui.autoFade.addEventListener("change", saveSettings);
+
+        ui.startBtn.addEventListener("click", async () => {
+          await ensureAudio();
+          startSession();
+        });
+        ui.pauseBtn.addEventListener("click", pauseSession);
+        ui.resetBtn.addEventListener("click", resetSession);
+        ui.fullscreenBtn.addEventListener("click", () => {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen?.();
+          } else {
+            document.exitFullscreen?.();
+          }
+        });
+
+        ui.todayProtocolBtn.addEventListener("click", () => {
+          selectProtocol(pickTodayProtocol());
+        });
+        ui.editProtocolBtn.addEventListener("click", openProtocolEditor);
+        ui.closeProtocolEditor.addEventListener("click", () => ui.protocolEditor.close());
+        ui.saveProtocolBtn.addEventListener("click", () => saveProtocolFromEditor("active"));
+        ui.saveCustomProtocolBtn.addEventListener("click", () => saveProtocolFromEditor("custom"));
+        ui.resetProtocolsBtn.addEventListener("click", resetProtocols);
+      }
+
+      function init() {
+        loadProtocols();
+        loadSettings();
+        const storedActive = localStorage.getItem(ACTIVE_PROTOCOL_KEY);
+        if (storedActive && protocols[storedActive]) {
+          activeProtocolId = storedActive;
+        }
+        ui.durationOutput.textContent = `${ui.durationRange.value} min`;
+        ui.volumeOutput.textContent = `${ui.volumeRange.value}%`;
+        updateProtocolCards();
+        selectProtocol(activeProtocolId);
+        updateSessionPreview();
+        attachEvents();
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
